@@ -27,6 +27,15 @@ services:
       - '@stream_wrapper_manager'
       - '@language_manager'
       - '@messenger'
+      - '@single_content_sync.import_file_manager'
+
+  single_content_sync.import_file_manager:
+    class: Drupal\single_content_sync\ImportFileManager
+    arguments:
+      - '@config.factory'
+      - '@file_system'
+      - '@stream_wrapper_manager'
+      - '@http_client'
 
   single_content_sync.file_generator:
     class: Drupal\single_content_sync\ContentFileGenerator

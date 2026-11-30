@@ -30,6 +30,13 @@ class ContentImporter implements ContentImporterInterface {
   use StringTranslationTrait;
 
   /**
+   * The import file manager.
+   *
+   * @var \Drupal\single_content_sync\ImportFileManager
+   */
+  protected ImportFileManager $importFileManager;
+
+  /**
    * The entity type manager.
    *
    * @var \Drupal\Core\Entity\EntityTypeManagerInterface
@@ -140,6 +147,8 @@ class ContentImporter implements ContentImporterInterface {
    *   The language manager.
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
    *   The messenger.
+   * @param \Drupal\single_content_sync\ImportFileManager $import_file_manager
+   *   The import file manager.
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
@@ -154,7 +163,9 @@ class ContentImporter implements ContentImporterInterface {
     StreamWrapperManagerInterface $stream_wrapper_manager,
     LanguageManagerInterface $language_manager,
     MessengerInterface $messenger,
+    ImportFileManager $import_file_manager,
   ) {
+    $this->importFileManager = $import_file_manager;
     $this->entityTypeManager = $entity_type_manager;
     $this->entityRepository = $entity_repository;
     $this->moduleHandler = $module_handler;
@@ -567,6 +578,14 @@ class ContentImporter implements ContentImporterInterface {
   public function importFromZip(string $file_real_path, string $langcode = 'all'): void {
     // Extract zip files to the unique local directory.
     $zip = $this->contentSyncHelper->createZipInstance($file_real_path);
+    foreach ($zip->listContents() as $index => $path) {
+      $this->importFileManager->validateArchivePath($path);
+      $attributes = 0;
+      $opsys = 0;
+      if ($zip->getArchive()->getExternalAttributesIndex($index, $opsys, $attributes) && ($attributes >> 16 & 0170000) === 0120000) {
+        throw new \InvalidArgumentException('The import archive cannot contain symbolic links.');
+      }
+    }
     $import_directory = $this->contentSyncHelper->createImportDirectory();
     $zip->extract($import_directory);
 
@@ -583,7 +602,7 @@ class ContentImporter implements ContentImporterInterface {
       $original_file_path = "{$import_directory}/{$zip_file}";
 
       // Ensure only files from assets folder are imported.
-      if (strpos($zip_file, 'assets') === 0 && is_file($original_file_path)) {
+      if (strpos($zip_file, 'assets/') === 0 && is_file($original_file_path)) {
         $batch['operations'][] = [
           '\Drupal\single_content_sync\ContentBatchImporter::batchImportAssets',
           [$original_file_path, $zip_file],
@@ -623,22 +642,12 @@ class ContentImporter implements ContentImporterInterface {
    * {@inheritdoc}
    */
   public function importAssets(string $extracted_file_path, string $zip_file_path): void {
-    // Validate schema dynamically based on folder structure.
-    // For example assets/{schema}/file.png.
-    if (preg_match('/^assets\/([^\/]*)\//', $zip_file_path, $matches)) {
-      // Check if subfolder name represents a file schema.
-      if ($this->streamWrapperManager->isValidScheme($matches[1])) {
-        $destination = str_replace("assets/{$matches[1]}/", "{$matches[1]}://", $zip_file_path);
-      }
-    }
-
-    // Fallback to public schema destination.
-    if (!isset($destination)) {
-      $destination = str_replace('assets/', 'public://', $zip_file_path);
-    }
+    $destination = $this->importFileManager->getAssetDestination($zip_file_path);
+    $this->importFileManager->getMimeType($extracted_file_path);
 
     $directory = $this->fileSystem->dirname($destination);
     $this->contentSyncHelper->prepareFilesDirectory($directory);
+    $this->importFileManager->validateDestination($destination);
     $this->fileSystem->move($extracted_file_path, $destination, FileExists::Replace);
   }
 

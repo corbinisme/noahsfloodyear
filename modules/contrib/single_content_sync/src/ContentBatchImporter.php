@@ -58,7 +58,7 @@ class ContentBatchImporter {
    * @param int|string $file
    *   The file id or real file path.
    */
-  public static function cleanUploadedFile(int|string $file): void {
+  public static function cleanUploadedFile($file): void {
     if (is_numeric($file)) {
       $file = \Drupal::entityTypeManager()->getStorage('file')->load($file);
     }

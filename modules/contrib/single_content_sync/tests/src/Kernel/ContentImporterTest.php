@@ -199,7 +199,7 @@ class ContentImporterTest extends KernelTestBase {
       ->getImporter()
       ->importBaseValues($node, $this->getTestNodeData($nodeUuid, 'testImportBaseValues() node', TRUE)['base_fields']);
 
-    $this->assertTestNodeCreated($node, expectSaved: FALSE);
+    $this->assertTestNodeCreated($node, NULL, FALSE, FALSE);
   }
 
   /**

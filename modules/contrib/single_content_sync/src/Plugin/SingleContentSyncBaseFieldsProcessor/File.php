@@ -11,6 +11,7 @@ use Drupal\Core\TempStore\PrivateTempStore;
 use Drupal\file\FileInterface;
 use Drupal\focal_point\FocalPointManagerInterface;
 use Drupal\single_content_sync\ContentSyncHelperInterface;
+use Drupal\single_content_sync\ImportFileManager;
 use Drupal\single_content_sync\SingleContentSyncBaseFieldsProcessorPluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -24,6 +25,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * )
  */
 class File extends SingleContentSyncBaseFieldsProcessorPluginBase implements ContainerFactoryPluginInterface {
+
+  /**
+   * The import file manager.
+   *
+   * @var \Drupal\single_content_sync\ImportFileManager
+   */
+  protected ImportFileManager $importFileManager;
 
   /**
    * The entity type manager service.
@@ -86,6 +94,8 @@ class File extends SingleContentSyncBaseFieldsProcessorPluginBase implements Con
    *   The file system.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The config factory.
+   * @param \Drupal\single_content_sync\ImportFileManager $import_file_manager
+   *   The import file manager.
    * @param \Drupal\focal_point\FocalPointManagerInterface|null $focal_point_manager
    *   The focal_point manager.
    */
@@ -98,10 +108,12 @@ class File extends SingleContentSyncBaseFieldsProcessorPluginBase implements Con
     ContentSyncHelperInterface $content_sync_helper,
     FileSystemInterface $file_system,
     ConfigFactoryInterface $config_factory,
+    ImportFileManager $import_file_manager,
     ?FocalPointManagerInterface $focal_point_manager = NULL,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
+    $this->importFileManager = $import_file_manager;
     $this->entityTypeManager = $entity_type_manager;
     $this->privateTempStore = $private_temp_store;
     $this->contentSyncHelper = $content_sync_helper;
@@ -126,6 +138,7 @@ class File extends SingleContentSyncBaseFieldsProcessorPluginBase implements Con
       $container->get('single_content_sync.helper'),
       $container->get('file_system'),
       $container->get('config.factory'),
+      $container->get('single_content_sync.import_file_manager'),
       $container->get('focal_point.manager', ContainerInterface::NULL_ON_INVALID_REFERENCE)
     );
   }
@@ -178,25 +191,23 @@ class File extends SingleContentSyncBaseFieldsProcessorPluginBase implements Con
    * {@inheritdoc}
    */
   public function mapBaseFieldsValues(array $values, FieldableEntityInterface $entity): array {
-    // Try to get and save a file by absolute url if file could not
-    // be found after assets import.
-    if (!file_exists($values['uri'])) {
-      $data = file_get_contents($values['url']);
-
-      if ($data) {
-        // Save external file to the proper destination.
-        $directory = $this->fileSystem->dirname($values['uri']);
-        $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
-        $this->fileSystem->saveData($data, $values['uri']);
+    if (!isset($values['uri']) || !is_string($values['uri'])) {
+      throw new \InvalidArgumentException('The imported file URI is missing or invalid.');
+    }
+    $this->importFileManager->validateDestination($values['uri']);
+    if (!is_file($values['uri'])) {
+      if (!isset($values['url']) || !is_string($values['url'])) {
+        throw new \InvalidArgumentException('The imported file URL is missing or invalid.');
       }
+      $this->importFileManager->download($values['url'], $values['uri']);
     }
 
     return [
       'uid' => 1,
       'uri' => $values['uri'],
       'status' => $values['status'] ?? FileInterface::STATUS_PERMANENT,
-      'filename' => $values['name'] ?? NULL,
-      'filemime' => $values['mimetype'] ?? NULL,
+      'filename' => basename($values['uri']),
+      'filemime' => $this->importFileManager->getMimeType($values['uri']),
       'created' => $values['created'] ?? NULL,
       'changed' => $values['changed'] ?? NULL,
     ];

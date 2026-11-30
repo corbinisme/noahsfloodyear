@@ -60,6 +60,32 @@ unavailable, an available translation becomes the primary payload. If no languag
 is configured, existing content is left unchanged; new content uses the site's
 default language with a warning so references can still be imported.
 
+### Importing files
+
+File imports accept configured local `public://` and `private://` destinations only.
+The **Imported files** section in the module settings controls allowed extensions
+for both remote downloads and ZIP assets. Executable extensions (including
+intermediate extensions such as `file.php.jpg`), hidden paths, traversal and
+symbolic links are rejected. PHP and HTML content is rejected after detecting
+its MIME type from the bytes. Imported filename and MIME metadata are derived
+from the destination and stored bytes, rather than trusted from YAML.
+
+Remote downloads are disabled by default, including after updating an existing
+installation. Run database updates and rebuild caches after updating the module.
+To import YAML referencing files that are absent on the destination, configure
+**Trusted file hosts** with the exact hostnames of source servers you control.
+The importer permits HTTP(S) on standard ports, rejects credentials and
+redirects, and limits each download to 50 MiB. A trusted host authorizes access
+to that server, including its network address; do not add untrusted hosts.
+Alternatively, export and import a ZIP containing the assets.
+
+ZIP entry paths and extensions are checked before extraction. Asset MIME types
+are checked before moving files to their destinations. The default extension
+list covers common images, documents, audio, video and archives. Additional
+formats such as SVG require an explicit settings change. These checks do not
+provide malware scanning or establish that a file is authentic; exported YAML
+is unsigned, so matching a filename or URL cannot prove its original name.
+
 ### Can I alter importing of an entity?
 
 Similar to exporting, there's an `ImportEvent` which

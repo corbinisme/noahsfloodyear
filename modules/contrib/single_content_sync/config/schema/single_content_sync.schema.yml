@@ -35,3 +35,11 @@ single_content_sync.settings:
     menu_link_export_mode:
       type: string
       label: 'Export mode of menu link'
+    trusted_file_hosts:
+      type: sequence
+      label: 'Trusted hosts for remote file imports'
+      sequence:
+        type: string
+    allowed_file_extensions:
+      type: string
+      label: 'Allowed imported file extensions'

@@ -7,7 +7,7 @@ dependencies:
   - mailchimp:mailchimp_lists
 configure: entity.mailchimp_event.collection
 
-# Information added by Drupal.org packaging script on 2026-09-10
-version: '3.1.5'
+# Information added by Drupal.org packaging script on 2026-11-02
+version: '3.1.6'
 project: 'mailchimp'
-datestamp: 1789072857
+datestamp: 1793630820

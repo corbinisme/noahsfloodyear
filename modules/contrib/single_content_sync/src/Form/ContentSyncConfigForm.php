@@ -10,6 +10,7 @@ use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperManagerInterface;
+use Drupal\single_content_sync\ImportFileManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -162,6 +163,24 @@ class ContentSyncConfigForm extends ConfigFormBase {
       '#default_value' => $config->get('export_directory_schema'),
     ];
 
+    $form['file_import'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Imported files'),
+    ];
+    $form['file_import']['trusted_file_hosts'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Trusted file hosts'),
+      '#description' => $this->t('Enter one exact hostname per line, such as source.example.com. Leave empty to disable remote downloads and import ZIP files with assets instead. Only trust servers whose files and network access you control. Redirects and nonstandard ports are not allowed.'),
+      '#default_value' => implode("\n", $config->get('trusted_file_hosts') ?? []),
+    ];
+    $form['file_import']['allowed_file_extensions'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Allowed file extensions'),
+      '#description' => $this->t('Space-separated extensions for both remote and ZIP asset imports. Leave empty to reject all files. Executable extensions are always rejected. Only add file types that are safe to serve on this site.'),
+      '#default_value' => $config->get('allowed_file_extensions') ?? ImportFileManager::DEFAULT_EXTENSIONS,
+      '#maxlength' => 1024,
+    ];
+
     $entity_types = $this->entityTypeManager->getDefinitions();
     $allowed_types = [
       '#prefix' => '<h4>' . $this->t('Allowed content to export') . '</h4>',
@@ -213,6 +232,23 @@ class ContentSyncConfigForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    parent::validateForm($form, $form_state);
+    $hosts = preg_split('/\s+/', strtolower(trim($form_state->getValue('trusted_file_hosts') ?? '')), -1, PREG_SPLIT_NO_EMPTY);
+    foreach ($hosts as $host) {
+      if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+        $form_state->setErrorByName('trusted_file_hosts', $this->t('Enter exact hostnames without URLs, ports, or wildcards.'));
+      }
+    }
+    $extensions = strtolower(trim($form_state->getValue('allowed_file_extensions') ?? ''));
+    if ($extensions !== '' && !preg_match('/^[a-z0-9]+(?:\s+[a-z0-9]+)*$/D', $extensions)) {
+      $form_state->setErrorByName('allowed_file_extensions', $this->t('Enter space-separated file extensions without dots or wildcards.'));
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $source = $form_state->getValue('allowed_types');
     $allowed_types = [];
@@ -226,6 +262,8 @@ class ContentSyncConfigForm extends ConfigFormBase {
     $this->configFactory->getEditable('single_content_sync.settings')
       ->set('allowed_entity_types', $allowed_types)
       ->set('site_uuid_check', $form_state->getValue('site_uuid_check'))
+      ->set('trusted_file_hosts', array_values(array_unique(preg_split('/\s+/', strtolower(trim($form_state->getValue('trusted_file_hosts') ?? '')), -1, PREG_SPLIT_NO_EMPTY))))
+      ->set('allowed_file_extensions', strtolower(trim($form_state->getValue('allowed_file_extensions') ?? '')))
       ->set('import_directory_schema', $form_state->getValue('import_directory_schema'))
       ->set('export_directory_schema', $form_state->getValue('export_directory_schema'))
       ->set('embedded_entities_export_mode', $form_state->getValue('embedded_entities_export_mode'))

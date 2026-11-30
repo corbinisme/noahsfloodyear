@@ -232,11 +232,15 @@ class LayoutSection extends SingleContentSyncFieldProcessorPluginBase implements
       foreach ($section_components as $component) {
         if ($component->getPlugin() instanceof InlineBlock) {
           $configuration = $component->toArray()['configuration'];
+          // Imported inline blocks use structured 'blocks' data and revision
+          // references. Never pass a serialized object graph from an import
+          // to core's InlineBlock plugin.
+          unset($configuration['block_serialized']);
           if (isset($configuration['block_revision_id']) && isset($imported_blocks[$configuration['block_revision_id']])) {
             // Replace the old revision id with a new revision id.
             $configuration['block_revision_id'] = $imported_blocks[$configuration['block_revision_id']];
-            $component->setConfiguration($configuration);
           }
+          $component->setConfiguration($configuration);
         }
       }
     }

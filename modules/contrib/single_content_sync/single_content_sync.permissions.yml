@@ -11,3 +11,4 @@ permission_callbacks:
 
 administer single content sync:
   title: 'Administer Single Content Sync settings'
+  restrict access: true
