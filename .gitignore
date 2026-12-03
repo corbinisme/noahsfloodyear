@@ -22,7 +22,7 @@ robots.txt
 
 *.zip
 *.gz
-
+*.sql.gz
 *.sql
 
 /Content/
