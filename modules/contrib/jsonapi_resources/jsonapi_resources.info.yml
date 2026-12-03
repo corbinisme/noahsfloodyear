@@ -1,0 +1,11 @@
+name: 'JSON:API Resources'
+description: "This module lets you define custom resources at routes of your choice that use existing resource types."
+core_version_requirement: ^9.1 || ^10 || ^11
+type: module
+dependencies:
+  - drupal:jsonapi
+
+# Information added by Drupal.org packaging script on 2026-11-30
+version: '8.x-1.9'
+project: 'jsonapi_resources'
+datestamp: 1796077090

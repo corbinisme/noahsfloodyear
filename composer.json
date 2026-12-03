@@ -34,6 +34,8 @@
         "drupal/gin": "^5.0",
         "drupal/google_analytics": "^4.0",
         "drupal/honeypot": "^2.2",
+        "drupal/jsonapi_resources": "^1.9",
+        "drupal/languageicons": "^2.0@beta",
         "drupal/mailchimp": "^3.0",
         "drupal/metatag": "^2.1",
         "drupal/migrate_plus": "^6.0",
