@@ -1,0 +1,16 @@
+services:
+  logger.channel.contentimport:
+    parent: logger.channel_base
+    arguments: ['contentimport']
+
+  contentimport.importer:
+    class: Drupal\contentimport\ContentImporter
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@language_manager'
+      - '@current_user'
+      - '@logger.channel.contentimport'
+      - '@datetime.time'
+      - '@?geofield.wkt_generator'
+  Drupal\contentimport\ContentImporter: '@contentimport.importer'

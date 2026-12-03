@@ -94,7 +94,7 @@ class Feed extends ContentEntityBase implements FeedInterface {
   /**
    * Implements the magic __wakeup function to reset states.
    */
-  public function __wakeup() {
+  public function __wakeup(): void {
     $this->states = [];
   }
 

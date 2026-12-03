@@ -1,7 +1,20 @@
 contentimport.admin_settings:
   path: '/admin/config/content/contentimport'
   defaults:
-    _form: 'Drupal\contentimport\Form\ContentImport'
+    _form: '\Drupal\contentimport\Form\ContentImport'
     _title: 'Content Import'
   requirements:
     _permission: 'administer site configuration'
+
+contentimport.sample:
+  path: '/admin/config/content/contentimport/sample/{node_type}/{mode}'
+  defaults:
+    _controller: '\Drupal\contentimport\Controller\ContentImportController::sample'
+  requirements:
+    _permission: 'administer site configuration'
+    mode: 'create|update'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node_type:
+        type: entity:node_type

@@ -4,7 +4,7 @@ description: 'Import content from CSV.'
 package: CSV
 core_version_requirement: ^10 || ^11
 
-# Information added by Drupal.org packaging script on 2026-08-22
-version: '8.x-2.4'
+# Information added by Drupal.org packaging script on 2026-11-16
+version: '8.x-2.6'
 project: 'csv_importer'
-datestamp: 1787428897
+datestamp: 1794853816

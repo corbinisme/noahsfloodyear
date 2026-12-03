@@ -20,23 +20,20 @@
         "drupal/asset_injector": "^2.21",
         "drupal/backup_migrate": "^5.1",
         "drupal/bootstrap5": "^4.0",
-        "drupal/contentimport": "^10.0",
-        "drupal/core-composer-scaffold": "^9.1",
-        "drupal/core-project-message": "^9.1",
-        "drupal/core-recommended": "^10.0",
-        "drupal/core-vendor-hardening": "^9.1",
+        "drupal/contentimport": "^11.0@beta",
+        "drupal/core-composer-scaffold": "^11.0",
+        "drupal/core-project-message": "^11.0",
+        "drupal/core-recommended": "^11.0",
+        "drupal/core-vendor-hardening": "^11.0",
         "drupal/csv_importer": "^2.0",
-        "drupal/datatables": "^2.0",
         "drupal/devel": "^5.3",
         "drupal/entity_save_and_addanother": "^1.0",
         "drupal/field_group": "^3.6",
         "drupal/file_download_link": "^2.0",
         "drupal/fontawesome": "^3.0",
-        "drupal/gin": "^4.1",
-        "drupal/glyphicons": "^1.7",
+        "drupal/gin": "^5.0",
         "drupal/google_analytics": "^4.0",
         "drupal/honeypot": "^2.2",
-        "drupal/hotjar": "^3.1",
         "drupal/mailchimp": "^3.0",
         "drupal/metatag": "^2.1",
         "drupal/migrate_plus": "^6.0",
@@ -48,10 +45,11 @@
         "drupal/single_content_sync": "^1.4",
         "drupal/smtp": "^1.4",
         "drupal/structure_sync": "^2.0",
+        "drupal/tour": "^2.0",
         "drupal/views_field_view": "^1.0@beta",
         "drupal/webform": "^6.2",
         "drupal/xmlsitemap": "^2.0",
-        "drush/drush": "^12.5"
+        "drush/drush": "^13.0"
     },
     "conflict": {
         "drupal/drupal": "*"
@@ -64,7 +62,8 @@
             "composer/installers": true,
             "drupal/core-composer-scaffold": true,
             "drupal/core-project-message": true,
-            "drupal/core-vendor-hardening": true
+            "drupal/core-vendor-hardening": true,
+            "symfony/runtime": true
         }
     },
     "extra": {

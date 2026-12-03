@@ -1,120 +1,138 @@
-## SUMMARY - Content Import
+# Content Import
 
-To import content for content type from CSV file
+Create or update nodes of any content type in bulk from a CSV file.
 
-## REQUIREMENTS
+For a full description of the module, visit the
+[project page](https://www.drupal.org/project/contentimport).
 
-This module requires the following:
-A CSV file for content type to import.
-The .csv file can have two or more columns,
-eg:- title, machine_name1, machine_name2,machine_name3...
-The first row should be machine name for the content type
-and the following rows will be taken as data.
-Refer the example given in the module folder CSV_article.csv file
-
-## INSTALLATION
-
-Install this module as usual. Please see
-<https://www.drupal.org/docs/extending-drupal/installing-modules>
+Submit bug reports and feature suggestions, or track changes in the
+[issue queue](https://www.drupal.org/project/issues/contentimport).
 
 
-## CONFIGURATION
+## Table of contents
+
+- Requirements
+- Installation
+- Configuration
+- Usage
+- Column formats
+- Security notes
+- Upgrading from 10.0.x
+- Maintainers
 
 
-After successfully installing the module contentimport, 
-you can import data for the selected content type via 
-file import.
+## Requirements
 
-Install the module contentimport.
+- Drupal 10.3 or later, or Drupal 11.
+- Core modules: File, Filter, Node and User. Taxonomy, Image, Datetime,
+  Path and Options are used when your content type has those field types.
+- Optional: [Geolocation](https://www.drupal.org/project/geolocation) and
+  [Geofield](https://www.drupal.org/project/geofield) fields are supported.
 
-Go to Configuration and select Content Import from 
-Content Authoring.
- 
-It will redirect you to Content Import Form, with two 
-fields: Content Type and Import file.
 
-Select the Content Type, this will have all the content types
-available in the application
+## Installation
 
-Before choosing csv file, check weather the first row contains 
-all the machine names from the content type
+Install as you would normally install a contributed Drupal module. For further
+information, see
+[Installing Drupal Modules](https://www.drupal.org/docs/extending-drupal/installing-drupal-modules).
 
-The file should be CSV file.
+```
+composer require drupal/contentimport
+drush en contentimport
+```
 
-Please give write permission for your sites/default/files/ folder 
-to write the log file.
 
-If the content type having image fields, upload all the images 
-in public://<content_type>/images/ folder before importing 
-the CSV file(IMCE module will be helpful for this)
+## Configuration
 
-Put the image name in the respective image column.
+1. The import page needs the **Administer site configuration** permission
+   (`administer site configuration`). Grant it only to trusted roles.
+2. Importing users also need the normal node permissions (for example
+   *Article: Create new content* or *Article: Edit any content*). Node access
+   is checked for every row.
 
-## Mandatory Columns is CSV:
 
-title - Title of the node
-langcode - By default it should be 'en' for english and 
-		you can define the langcode created by you.
+## Usage
 
-## Field Mapping:
+1. Go to *Administration » Configuration » Content authoring » Content Import*
+   (`/admin/config/content/contentimport`).
+2. Choose the content type and the import type:
+   - **Create new content**: a `title` column is required.
+   - **Update existing content**: a `nodeid` column is required. Only nodes of
+     the selected content type can be updated. Empty cells clear the field.
+3. Click **Download sample CSV** to get a header row with every supported
+   column.
+4. Choose the text format for formatted text fields. Only formats you may use
+   are listed.
+5. Upload the CSV file (comma separated, UTF-8, first row = machine names) and
+   click **Import**. Rows are processed in a batch, 25 at a time.
+6. When the import finishes you are taken to the content overview. Rows that
+   failed are reported with their row number and logged under
+   *Reports » Recent log messages* (type `contentimport`).
 
-For Image field - upload all the images
-	in public://<content_type>/images/ folder before importing
-	the CSV file(IMCE module will be helpful for this).
 
-For Entity Reference field(Taxonomy) - put the data as Vocabulary: term1, term2
-	If the Vocabulary or Term is not exists it will create automatically.
-	If a field has multiple vocabularies as a target in field settings, you must
-	do this:
-	Eg: fruits:apple,orange
-	Otherwise, if there is a single target, you must omit the vocabulary name:
-	Eg: apple,orange,pear,banana
+## Column formats
 
-For Entity Reference field(Users) - put the user's email address 
-	comma separated 
-	If the User is not exists it will create automatically.
-	Eg: user1@d8.com,user2@d8.com
+| Column / field type      | Format                                                                 |
+|--------------------------|------------------------------------------------------------------------|
+| `title`                  | Node title. Required when creating.                                    |
+| `nodeid`                 | Node ID to update. Required when updating.                             |
+| `langcode`               | An enabled language code. Defaults to the site default language. When updating, a different language updates or adds that translation. |
+| `author`                 | Username of the author. Defaults to the importing user.               |
+| `status`                 | `1`, `yes`, `on`, `true` = published; anything else unpublished.       |
+| `path`                   | URL alias, for example `/about-us` (Path module).                      |
+| Text (formatted)         | HTML or text; saved with the text format chosen on the form.           |
+| Boolean                  | `1`, `yes`, `on` or `true` to check; anything else unchecks.           |
+| Date                     | Any format PHP understands, for example `2025-03-15` or `03/15/2025 14:30`. Date and time values are read in your time zone. |
+| Timestamp                | A Unix timestamp or a date string.                                     |
+| List (text/integer/float)| Comma separated allowed values: `mango,banana`.                        |
+| Image                    | File name only, for example `photo.jpg`. Upload images to `public://<content_type>/images/` first. |
+| Taxonomy reference       | One target vocabulary: `apple, orange`. Several target vocabularies: `fruits:apple, orange`. Missing terms are created in that vocabulary; vocabularies are never created. |
+| User reference           | Comma separated emails or usernames. See *Security notes*.             |
+| Content reference        | Node titles separated by colons: `Title one:Title two`.               |
+| Other references         | Comma separated entity IDs.                                            |
+| Geolocation / Geofield   | `lat,lng`; several values separated by `;`: `12.97,77.59;13.08,80.27`. |
+| Paragraphs               | Not supported; the column is skipped with a warning.                   |
 
-For Entity Reference field(Content) - put the title of the node 
-	colon separated 
-	Eg: title1:title2:title3	
+Every row is validated with the entity's constraints before it is saved.
 
-For Boolean field - Put On/on/Yes/yes to check the field and Off/No to uncheck 
-	the	field.
 
-For Date field - Put the data in m/d/Y h:m:i format or if you want the date only
-	please put the data in m/d/y format.
+## Security notes
 
-For Timestamp field - Put the timestamp, the system will convert and store 
-	the date.
+- The sample CSV is generated on request; nothing is written to the public
+  files directory. The uploaded CSV is stored as a temporary file and deleted
+  after the import.
+- Missing users are created only when **Create missing users referenced by
+  email** is checked, only for users with *Administer users*, and always as
+  blocked accounts.
+- Text is saved only with formats the importing user is allowed to use, and
+  only with formats the field allows.
+- Image values must be plain file names inside
+  `public://<content_type>/images/`.
 
-For Geolocation field - Put the latitude and longitude values with , separated
-	If the field having mulitple values, put the data with ; as delimiter
-	Eg: lat1,long1
-		lat2,long2;lat3,long3
-		lat4,long4;lat5,long5;lat6,long6
-		lat7,long7
 
-For Geo field - Put the latitude and longitude values with , separated
-	If the field having mulitple values, put the data with ; as delimiter
-	Eg: lat1,long1
-		lat2,long2;lat3,long3
-		lat4,long4;lat5,long5;lat6,long6
-		lat7,long7
+## Upgrading from 10.0.x
 
-For List (String) - Put the latitude and longitude values with , separated
-	If the field having mulitple values, put the data with , as delimiter
-	Eg: mango,banana
+The 11.0.x branch requires Drupal 10.3 or later and changes behavior:
 
-For Author - add column with key "author" in CSV and put the user names under 
-  this column, system will be adding the author information when the import
-  happens.
-
-Check the attached CSV file for Sample.
-
-Click on Import which redirects you to admin/content
+- The log file `sites/default/files/contentimportlog.txt` and the generated
+  `sites/default/files/<type>.csv` files are no longer created. Results are
+  shown after the import and logged with the Drupal logger. You can delete
+  the old files.
+- Text is no longer forced to Full HTML; choose the format on the form.
+- Vocabularies are no longer created from CSV data, and users are no longer
+  created unless you opt in (see above).
+- `langcode` is optional (defaults to the site language), and `nodeid` is the
+  only required column when updating.
+- Summaries of *Text (formatted, long, with summary)* fields are no longer
+  generated from the first 100 characters.
+- The global helper functions in `contentimport.module` (`get_fields()`,
+  `import_node()`, `get_term_reference()` and others) were removed. Use the
+  `contentimport.importer` service instead.
 
 
 ## Maintainers
 
-- Dhayanandan Kunjithapatham (dhayanandan_k) - <https://www.drupal.org/u/dhayanandan_k>
+- Dhayanandan Kunjithapatham - [dhayanandan_k](https://www.drupal.org/u/dhayanandan_k)
+- revathi.b
+- suresh.senthatti
+- saurabh-2k17
