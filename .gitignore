@@ -20,6 +20,9 @@
 robots.txt
 /core
 
+*.zip
+*.gz
+
 *.sql
 
 /Content/
@@ -57,3 +60,4 @@ node_modules/
 # Ignore SimpleTest multi-site environment.
 # simpletest
 /example.gitignore
+/autoload_runtime.php
