@@ -2719,6 +2719,159 @@ body .views-view-responsive-grid {
   margin-bottom: 4em;
 }
 
+body.path-20k-challenge main {
+  color: var(--darkgreen);
+  background: linear-gradient(rgba(251, 244, 233, 0.94), rgba(251, 244, 233, 0.94)), url("/themes/contrib/BiblicalCalendar/images/background_beige.png") center top / 1000px auto repeat;
+}
+body.path-20k-challenge main > .container {
+  max-width: 1140px;
+}
+body.path-20k-challenge #block-bcp-pagetitle,
+body.path-20k-challenge #block-biblicalcalendar-breadcrumbs {
+  display: none;
+}
+body.path-20k-challenge .new-header-banner h1 {
+  max-width: 100%;
+}
+body.path-20k-challenge .new-header-banner .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform {
+  margin-top: clamp(2rem, 7vw, 5rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform .home-challenge {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform #edit-flexbox {
+  gap: clamp(1rem, 3vw, 3rem);
+  margin: 0;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform #edit-flexbox > .webform-flex {
+  min-width: 0;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform #edit-flexbox > .webform-flex > .webform-flex--container {
+  margin: 0;
+}
+body.path-20k-challenge #block-bcp-20kchallengeform h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--darkgreen);
+}
+body.path-20k-challenge #block-bcp-20kchallengeform .twentyKformWrapper {
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+body.path-20k-challenge #block-bcp-20kchallengeform .webform-custom-submit {
+  float: none;
+  width: auto;
+  max-width: 100%;
+  font-size: 1rem;
+}
+body.path-20k-challenge #block-biblicalcalendar-content {
+  margin: clamp(3rem, 6vw, 5rem) 0 1rem;
+}
+body.path-20k-challenge #block-biblicalcalendar-content h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  color: var(--darkgreen);
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 {
+  margin: 0;
+  padding: 2rem 0 3rem;
+  background: url("/themes/contrib/BiblicalCalendar/images/moon.png") left top / 55% auto no-repeat, url("/themes/contrib/BiblicalCalendar/images/ark.png") right center / 70% auto no-repeat;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .view-biblical-charts {
+  max-width: none;
+  margin: 0;
+  background: none;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .view-content {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .views-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 15rem;
+  padding: 1.5rem;
+  border: 0;
+  background: #fff;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .views-field-title {
+  height: auto;
+  font-size: 1rem;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--darkgreen);
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .views-field-body p {
+  margin-bottom: 0.5rem;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .views-field-field-pdf {
+  margin: 0;
+  padding: 0;
+  background-color: var(--mediumgreen) !important;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .views-field-field-pdf a {
+  display: block;
+  padding: 0.5em 2em;
+  text-decoration: none;
+}
+body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .view-footer .btn {
+  background-color: var(--mediumgreen) !important;
+}
+body.path-20k-challenge #block-bcp-challengepretext {
+  margin: 2rem 0;
+  overflow-wrap: anywhere;
+}
+body.path-20k-challenge #block-bcp-officialrules {
+  padding-bottom: 5rem;
+  overflow-wrap: anywhere;
+}
+body.path-20k-challenge #block-bcp-officialrules > h2 {
+  margin-bottom: 1em;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  text-align: center;
+  color: var(--darkgreen);
+}
+@media (max-width: 767px) {
+  body.path-20k-challenge .new-header-banner {
+    padding: 3em 0;
+  }
+  body.path-20k-challenge .new-header-banner h1 {
+    font-size: clamp(1.7rem, 7vw, 2.5rem);
+    letter-spacing: -0.04em;
+  }
+  body.path-20k-challenge #block-bcp-20kchallengeform #edit-flexbox {
+    flex-direction: column;
+  }
+  body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .view-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575px) {
+  body.path-20k-challenge #block-bcp-views-block-biblical-charts-block-1 .view-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 #total-calendar-wrapper .solar-day.calloutDay {
   font-weight: normal;
   font-size: 1.2em;
